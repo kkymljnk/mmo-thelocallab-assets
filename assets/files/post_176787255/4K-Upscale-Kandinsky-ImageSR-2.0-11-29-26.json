@@ -1,0 +1,428 @@
+{
+ "id": "ksr20-4k-upscale",
+ "revision": 0,
+ "last_node_id": 901,
+ "last_link_id": 7,
+ "nodes": [
+  {
+   "id": 100,
+   "type": "LVKandinskySRModel",
+   "pos": [
+    20,
+    40
+   ],
+   "size": [
+    440,
+    110
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "model",
+     "type": "KANDINSKY_SR",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LVKandinskySRModel"
+   },
+   "widgets_values": [
+    "kandinsky_imagesr_2.0_2.7B.safetensors",
+    "bfloat16"
+   ],
+   "title": "Kandinsky model (2.7B = 8 GB cards, full = most detail)"
+  },
+  {
+   "id": 101,
+   "type": "VAELoader",
+   "pos": [
+    20,
+    180
+   ],
+   "size": [
+    440,
+    90
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "widgets_values": [
+    "ae.safetensors"
+   ],
+   "title": "VAE (FLUX.1)"
+  },
+  {
+   "id": 900,
+   "type": "MarkdownNote",
+   "pos": [
+    20,
+    300
+   ],
+   "size": [
+    440,
+    600
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "MarkdownNote"
+   },
+   "widgets_values": [
+    "## 4K Upscale (Kandinsky ImageSR 2.0) - files\n| folder | file | size |\n|---|---|---|\n| diffusion_models | **kandinsky_imagesr_2.0_2.7B.safetensors** (default, 8 GB cards) | 4.3 GB |\n| diffusion_models | kandinsky_imagesr_2.0.safetensors (full model, optional) | 10.3 GB |\n| vae | ae.safetensors (FLUX.1 VAE) | 0.33 GB |\n\n**Node:** copy the folder **ComfyUI-Kandinsky-ImageSR** from lvladikov's repo (`comfyui/` folder) into `ComfyUI/custom_nodes/`, then restart ComfyUI. Nothing to pip install.\n\n- 2.7B model + node: https://huggingface.co/lvladikov/Kandinsky-ImageSR-2.0-Prune-2.7B/tree/main\n- Full model (single file): https://huggingface.co/hmdlsk/Kandinsky-ImageSR-2.0-ComfyUI-Unofficial/tree/main\n- FLUX.1 VAE (Comfy-Org copy): https://huggingface.co/Comfy-Org/z_image_turbo/tree/main/split_files/vae\n- Original model: https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0\n\nKandinsky ImageSR 2.0 by Kandinsky Lab (MIT). Pruned 2.7B model and ComfyUI node by lvladikov (MIT). Full-model single file by hmdlsk. FLUX.1 VAE by Black Forest Labs (Apache-2.0). Workflow by TheLocalLab."
+   ],
+   "title": "Read me - files",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 901,
+   "type": "MarkdownNote",
+   "pos": [
+    20,
+    930
+   ],
+   "size": [
+    440,
+    820
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "MarkdownNote"
+   },
+   "widgets_values": [
+    "## How it works\nLoad a picture and run. It is sized to about 1 megapixel first, then Kandinsky redraws it at **4x** in one pass, so most pictures land at 4K (a 512 x 768 picture comes out at 3328 x 4992). No prompt, no seed: the same picture always gives the same result.\n\n## Which model\n- **2.7B** (default): fits an 8 GB card, runs faster here, and keeps flat areas (paper, walls, eyes) clean.\n- **Full model**: the most detail on faces, skin and hair; it peaked at about 11.5 GB on my 16 GB card. On flat areas it can draw a fine woven pattern, at any creativity.\n\n## Settings\n- **creativity** (4 = default): how much new detail it draws. 0-4 keep skin texture; 6-8 smooth the skin like a retouch.\n- **upscale_by**: 4 (default), 2, or 1 (cleans the picture at its own size).\n- **megapixels** (Size to 1 MP): set it lower for a smaller result, or bypass the node to upscale your picture as it is.\n\n## Speed (tested, RTX 2000 Ada 16 GB, 1 MP -> 4K)\n- 2.7B: about 1.5 min a picture. Full model: about 2 min (the first run also loads the model).\n\n## Low VRAM (tested by capping the VRAM at 8 GB)\n- 2.7B: about 1.6 min, peak about 7.7 GB. The full model went over 8 GB, so use the 2.7B on 8 GB cards."
+   ],
+   "title": "Read me - settings, speed + low VRAM",
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 10,
+   "type": "LoadImage",
+   "pos": [
+    520,
+    40
+   ],
+   "size": [
+    420,
+    560
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      3
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "widgets_values": [
+    "moss18_pid_in_demo_W5.png",
+    "image"
+   ],
+   "title": "Your picture"
+  },
+  {
+   "id": 11,
+   "type": "ImageScaleToTotalPixels",
+   "pos": [
+    520,
+    640
+   ],
+   "size": [
+    420,
+    130
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      4,
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScaleToTotalPixels"
+   },
+   "widgets_values": [
+    "lanczos",
+    1,
+    16
+   ],
+   "title": "Size to ~1 MP (x4 then lands at 4K)"
+  },
+  {
+   "id": 20,
+   "type": "LVKandinskySRUpscale",
+   "pos": [
+    1000,
+    40
+   ],
+   "size": [
+    420,
+    180
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "KANDINSKY_SR",
+     "link": 1
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 2
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      5,
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LVKandinskySRUpscale"
+   },
+   "widgets_values": [
+    4,
+    4,
+    0.25
+   ],
+   "title": "Kandinsky ImageSR 4x"
+  },
+  {
+   "id": 21,
+   "type": "SaveImage",
+   "pos": [
+    1000,
+    260
+   ],
+   "size": [
+    520,
+    700
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 5
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "widgets_values": [
+    "Kandinsky-4K/ksr"
+   ],
+   "title": "Kandinsky 4K (saved)"
+  },
+  {
+   "id": 22,
+   "type": "Image Comparer (rgthree)",
+   "pos": [
+    1540,
+    40
+   ],
+   "size": [
+    700,
+    920
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image_a",
+     "type": "IMAGE",
+     "link": 6
+    },
+    {
+     "name": "image_b",
+     "type": "IMAGE",
+     "link": 7
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "comparer_mode": "Slide"
+   },
+   "widgets_values": [],
+   "title": "Before / after (drag the slider)"
+  }
+ ],
+ "links": [
+  [
+   1,
+   100,
+   0,
+   20,
+   0,
+   "KANDINSKY_SR"
+  ],
+  [
+   2,
+   101,
+   0,
+   20,
+   1,
+   "VAE"
+  ],
+  [
+   3,
+   10,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   11,
+   0,
+   20,
+   2,
+   "IMAGE"
+  ],
+  [
+   5,
+   20,
+   0,
+   21,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   20,
+   0,
+   22,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   11,
+   0,
+   22,
+   1,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "1. Models",
+   "bounding": [
+    0,
+    -40,
+    480,
+    1810
+   ],
+   "color": "#3f789e",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "2. Your picture",
+   "bounding": [
+    500,
+    -40,
+    460,
+    830
+   ],
+   "color": "#3f789e",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "3. Kandinsky ImageSR 2.0 - 4x upscale",
+   "bounding": [
+    980,
+    -40,
+    1280,
+    1020
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.55,
+   "offset": [
+    60,
+    120
+   ]
+  }
+ },
+ "version": 0.4
+}
